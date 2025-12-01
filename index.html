@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安静监测系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+        }
+        
+        /* 页面容器 */
+        .page {
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .page.active {
+            display: flex;
+        }
+        
+        /* 静享食光页面样式 */
+        #page1 {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        
+        /* 安静天空页面样式 */
+        #page2 {
+            background: linear-gradient(135deg, #0a0a2a 0%, #1a1a4a 100%);
+            color: white;
+        }
+        
+        /* 通用头部样式 */
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        
+        /* 导航按钮样式 */
+        .nav-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #4a6fa5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-button:hover {
+            background-color: #3a5a8a;
+            transform: translateY(-2px);
+        }
+        
+        /* 静享食光特定样式 */
+        .container {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .character-section {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .rabbit-container {
+            width: 280px;
+            height: 280px;
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .rabbit {
+            width: 100%;
+            height: 100%;
+            background-color: #fff;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .rabbit-ear {
+            position: absolute;
+            width: 60px;
+            height: 120px;
+            background-color: #f8f8f8;
+            border-radius: 50%;
+            top: -40px;
+        }
+        
+        .rabbit-ear.left {
+            left: 60px;
+            transform: rotate(-15deg);
+        }
+        
+        .rabbit-ear.right {
+            right: 60px;
+            transform: rotate(15deg);
+        }
+        
+        .rabbit-face {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 180px;
+            height: 150px;
+        }
+        
+        .rabbit-eye {
+            position: absolute;
+            width: 25px;
+            height: 35px;
+            background-color: #333;
+            border-radius: 50%;
+            top: 40px;
+        }
+        
+        .rabbit-eye.left {
+            left: 40px;
+        }
+        
+        .rabbit-eye.right {
+            right: 40px;
+        }
+        
+        .rabbit-nose {
+            position: absolute;
+            width: 20px;
+            height: 15px;
+            background-color: pink;
+            border-radius: 50%;
+            top: 85px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .rabbit-mouth {
+            position: absolute;
+            width: 40px;
+            height: 20px;
+            border-bottom: 3px solid #333;
+            border-radius: 0 0 20px 20px;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .plate-section {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .plate-container {
+            width: 300px;
+            height: 300px;
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .plate {
+            width: 100%;
+            height: 100%;
+            background-color: #f0f0f0;
+            border-radius: 50%;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            border: 8px solid #e0e0e0;
+        }
+        
+        .food-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .food {
+            width: 60px;
+            height: 60px;
+            margin: 5px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            transition: all 0.3s ease;
+            animation: pop 0.5s ease;
+        }
+        
+        @keyframes pop {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .monitor-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+        }
+        
+        .monitor-display {
+            background-color: #4a6fa5;
+            color: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            gap: 40px;
+            margin-bottom: 20px;
+        }
+        
+        .db-display, .timer-display {
+            text-align: center;
+        }
+        
+        .db-value, .timer-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+        
+        .db-label, .timer-label {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+        
+        .settings-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            width: 250px;
+            z-index: 10;
+        }
+        
+        .settings-toggle {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #4a6fa5;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        
+        .settings-content {
+            margin-top: 10px;
+        }
+        
+        .setting-item {
+            margin-bottom: 15px;
+        }
+        
+        .setting-item label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #4a6fa5;
+        }
+        
+        .setting-item input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .apply-btn {
+            background-color: #4a6fa5;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+        }
+        
+        .instructions {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+        }
+        
+        .instructions h3 {
+            color: #4a6fa5;
+            margin-bottom: 10px;
+        }
+        
+        .instructions p {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        
+        .status-indicator {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 10px 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid #4a6fa5;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #ff3d00;
+        }
+        
+        .status-dot.active {
+            background-color: #00c853;
+            box-shadow: 0 0 10px #00c853;
+        }
+        
+        .db-meter {
+            width: 100%;
+            max-width: 300px;
+            height: 25px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 12px;
+            margin-top: 10px;
+            overflow: hidden;
+            border: 1px solid #4a6fa5;
+            position: relative;
+        }
+        
+        .db-level {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00ff00, #ffff00, #ff0000);
+            border-radius: 12px;
+            transition: width 0.3s ease;
+            position: relative;
+        }
+        
+        .db-level::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(transparent, rgba(255,255,255,0.2), transparent);
+        }
+        
+        /* 安静天空特定样式 */
+        .sky-container {
+            width: 100%;
+            max-width: 1000px;
+            height: 400px;
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+            background: linear-gradient(to bottom, #0a0a2a, #1a1a4a);
+        }
+        
+        .stars-container, .planets-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .star {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            transition: all 0.5s ease;
+            animation: twinkle 2s infinite alternate;
+        }
+        
+        .planet {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            animation: float 10s infinite ease-in-out;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+        
+        .planet-content {
+            font-size: 40px;
+            animation: rotate 20s infinite linear;
+        }
+        
+        @keyframes twinkle {
+            0% { opacity: 0.7; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.1); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .meteor {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 10px 2px white;
+            animation: meteor-fall linear forwards;
+        }
+        
+        @keyframes meteor-fall {
+            0% {
+                transform: translateX(-100px) translateY(-100px);
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(1000px) translateY(600px);
+                opacity: 0;
+            }
+        }
+        
+        .monitor-section-2 {
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 20px;
+            padding: 0 20px;
+        }
+        
+        .db-display-2 {
+            flex: 1;
+            text-align: left;
+        }
+        
+        .timer-display-2 {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .status-display-2 {
+            flex: 1;
+            text-align: right;
+        }
+        
+        .db-value-2, .timer-value-2 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #a0b0ff;
+            margin-bottom: 5px;
+        }
+        
+        .db-label-2, .timer-label-2 {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+        
+        .db-meter-2 {
+            width: 100%;
+            max-width: 300px;
+            height: 25px;
+            background: rgba(30, 30, 70, 0.8);
+            border-radius: 12px;
+            margin-top: 10px;
+            overflow: hidden;
+            border: 1px solid #6b8cff;
+            position: relative;
+        }
+        
+        .db-level-2 {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00ff00, #ffff00, #ff0000);
+            border-radius: 12px;
+            transition: width 0.3s ease;
+            position: relative;
+        }
+        
+        .db-level-2::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(transparent, rgba(255,255,255,0.2), transparent);
+        }
+        
+        .db-markers {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 10px;
+        }
+        
+        .db-marker {
+            width: 2px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .db-marker:nth-child(1)::after {
+            content: '20';
+            position: absolute;
+            top: -20px;
+            left: -5px;
+            font-size: 12px;
+        }
+        
+        .db-marker:nth-child(5)::after {
+            content: '60';
+            position: absolute;
+            top: -20px;
+            left: -5px;
+            font-size: 12px;
+        }
+        
+        .db-marker:nth-child(9)::after {
+            content: '90';
+            position: absolute;
+            top: -20px;
+            left: -5px;
+            font-size: 12px;
+        }
+        
+        .settings-panel-2 {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(30, 30, 70, 0.9);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            width: 250px;
+            z-index: 10;
+            border: 1px solid #6b8cff;
+        }
+        
+        .settings-toggle-2 {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #6b8cff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        
+        .settings-content-2 {
+            margin-top: 10px;
+        }
+        
+        .setting-item-2 {
+            margin-bottom: 15px;
+        }
+        
+        .setting-item-2 label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #a0b0ff;
+        }
+        
+        .setting-item-2 input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #444;
+            border-radius: 5px;
+            background-color: rgba(20, 20, 50, 0.8);
+            color: white;
+        }
+        
+        .apply-btn-2 {
+            background-color: #6b8cff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+        }
+        
+        .instructions-2 {
+            background-color: rgba(30, 30, 70, 0.8);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            border: 1px solid #6b8cff;
+        }
+        
+        .instructions-2 h3 {
+            color: #a0b0ff;
+            margin-bottom: 10px;
+        }
+        
+        .instructions-2 p {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        
+        .count-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #a0b0ff;
+        }
+        
+        .count-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .status-indicator-2 {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background-color: rgba(30, 30, 70, 0.9);
+            border-radius: 10px;
+            padding: 10px 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid #6b8cff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-dot-2 {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #ff3d00;
+        }
+        
+        .status-dot-2.active {
+            background-color: #00c853;
+            box-shadow: 0 0 10px #00c853;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .settings-panel, .settings-panel-2 {
+                position: relative;
+                top: 0;
+                right: 0;
+                width: 100%;
+                margin-bottom: 20px;
+            }
+            
+            .sky-container {
+                height: 300px;
+            }
+            
+            .monitor-section-2 {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+            
+            .db-display-2, .timer-display-2, .status-display-2 {
+                text-align: center;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 页面1: 静享食光 -->
+    <div id="page1" class="page active">
+        <header>
+            <h1>静享食光</h1>
+            <p class="subtitle">午餐安静监测系统</p>
+        </header>
+        
+        <div class="container">
+            <div class="character-section">
+                <div class="rabbit-container">
+                    <div class="status-indicator">
+                        <div class="status-dot" id="statusDot"></div>
+                        <span id="statusText">正在初始化麦克风...</span>
+                    </div>
+                    <div class="rabbit">
+                        <div class="rabbit-ear left"></div>
+                        <div class="rabbit-ear right"></div>
+                        <div class="rabbit-face">
+                            <div class="rabbit-eye left"></div>
+                            <div class="rabbit-eye right"></div>
+                            <div class="rabbit-nose"></div>
+                            <div class="rabbit-mouth"></div>
+                        </div>
+                    </div>
+                </div>
+                <p>保持安静，帮助小兔子收集食物！</p>
+            </div>
+            
+            <div class="plate-section">
+                <div class="plate-container">
+                    <div class="plate">
+                        <div class="food-container" id="foodContainer">
+                            <!-- 食物将在这里动态生成 -->
+                        </div>
+                    </div>
+                </div>
+                <p>安静时间越长，食物越多！</p>
+            </div>
+        </div>
+        
+        <div class="monitor-section">
+            <div class="monitor-display">
+                <div class="db-display">
+                    <div class="db-value" id="dbValue">--</div>
+                    <div class="db-label">当前分贝</div>
+                    <div class="db-meter">
+                        <div class="db-level" id="dbLevel"></div>
+                    </div>
+                </div>
+                <div class="timer-display">
+                    <div class="timer-value" id="timerValue">00:00</div>
+                    <div class="timer-label">安静持续时间</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="settings-panel">
+            <button class="settings-toggle" id="settingsToggle">设置</button>
+            <div class="settings-content" id="settingsContent">
+                <h3>教师设置</h3>
+                <div class="setting-item">
+                    <label for="targetDb">目标分贝值</label>
+                    <input type="number" id="targetDb" min="20" max="90" value="40">
+                </div>
+                <div class="setting-item">
+                    <label for="targetTime">安静持续时间(秒)</label>
+                    <input type="number" id="targetTime" min="5" max="300" value="30">
+                </div>
+                <div class="setting-item">
+                    <label for="maxDb">最大分贝值</label>
+                    <input type="number" id="maxDb" min="30" max="100" value="70">
+                </div>
+                <button class="apply-btn" id="applySettings">应用设置</button>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>使用说明</h3>
+            <p>1. 麦克风已自动启用，正在监测环境声音</p>
+            <p>2. 教师可在右上角设置目标分贝、安静持续时间和最大分贝值</p>
+            <p>3. 当环境声音低于目标分贝并持续设定时间，餐盘中会出现一个食物</p>
+            <p>4. 当环境声音超过最大分贝值，餐盘中的食物会减少一个</p>
+            <p>5. 实时分贝值和安静计时会显示在下方</p>
+        </div>
+    </div>
+    
+    <!-- 页面2: 安静天空 -->
+    <div id="page2" class="page">
+        <header>
+            <h1>安静天空 - 优化版</h1>
+            <p class="subtitle">通过保持安静来收集星星和行星</p>
+        </header>
+        
+        <div class="sky-container" id="skyContainer">
+            <div class="status-indicator-2">
+                <div class="status-dot-2" id="statusDot2"></div>
+                <span id="statusText2">正在初始化麦克风...</span>
+            </div>
+            
+            <div class="stars-container" id="starsContainer">
+                <!-- 星星将在这里动态生成 -->
+            </div>
+            <div class="planets-container" id="planetsContainer">
+                <!-- 行星将在这里动态生成 -->
+            </div>
+            <!-- 流星将在这里动态生成 -->
+        </div>
+        
+        <div class="monitor-section-2">
+            <div class="db-display-2">
+                <div class="db-value-2" id="dbValue2">--</div>
+                <div class="db-label-2">当前分贝</div>
+                <div class="db-meter-2">
+                    <div class="db-level-2" id="dbLevel2"></div>
+                    <div class="db-markers">
+                        <div class="db-marker"></div>
+                        <div class="db-marker"></div>
+                        <div class="db-marker"></div>
+                        <div class="db-marker"></div>
+                        <div class="db-marker"></div>
+                        <div class="db-marker"></div>
+                        <div class="db-marker"></div>
+                        <div class="db-marker"></div>
+                        <div class="db-marker"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="timer-display-2">
+                <div class="timer-value-2" id="timerValue2">00:00</div>
+                <div class="timer-label-2">安静持续时间</div>
+            </div>
+            
+            <div class="status-display-2">
+                <div class="stars-count">
+                    <div class="count-value" id="starsCount">0</div>
+                    <div class="count-label">星星数量</div>
+                </div>
+                <div class="planets-count">
+                    <div class="count-value" id="planetsCount">0</div>
+                    <div class="count-label">行星数量</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="settings-panel-2">
+            <button class="settings-toggle-2" id="settingsToggle2">设置</button>
+            <div class="settings-content-2" id="settingsContent2">
+                <h3>教师设置</h3>
+                <div class="setting-item-2">
+                    <label for="targetDb2">目标分贝值 (20-90)</label>
+                    <input type="number" id="targetDb2" min="20" max="90" value="40">
+                </div>
+                <div class="setting-item-2">
+                    <label for="targetTime2">安静持续时间(秒)</label>
+                    <input type="number" id="targetTime2" min="5" max="300" value="30">
+                </div>
+                <div class="setting-item-2">
+                    <label for="maxDb2">最大分贝值</label>
+                    <input type="number" id="maxDb2" min="30" max="100" value="70">
+                </div>
+                <button class="apply-btn-2" id="applySettings2">应用设置</button>
+            </div>
+        </div>
+        
+        <div class="instructions-2">
+            <h3>使用说明</h3>
+            <p>1. 麦克风已自动启用，正在监测环境声音</p>
+            <p>2. 教师可在右上角设置目标分贝、安静持续时间和最大分贝值</p>
+            <p>3. 当环境声音低于目标分贝并持续设定时间，天空中会出现一颗星星</p>
+            <p>4. 当收集到3颗星星，它们会合并成一个行星</p>
+            <p>5. 当环境声音超过最大分贝值，会减少一个行星</p>
+            <p>6. 实时分贝值和安静计时会显示在下方</p>
+        </div>
+    </div>
+    
+    <!-- 导航按钮 -->
+    <button id="nextPage" class="nav-button">下一页</button>
+    <button id="prevPage" class="nav-button" style="display: none;">上一页</button>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 页面切换逻辑
+            const page1 = document.getElementById('page1');
+            const page2 = document.getElementById('page2');
+            const nextPageBtn = document.getElementById('nextPage');
+            const prevPageBtn = document.getElementById('prevPage');
+            
+            nextPageBtn.addEventListener('click', function() {
+                page1.classList.remove('active');
+                page2.classList.add('active');
+                nextPageBtn.style.display = 'none';
+                prevPageBtn.style.display = 'block';
+            });
+            
+            prevPageBtn.addEventListener('click', function() {
+                page2.classList.remove('active');
+                page1.classList.add('active');
+                prevPageBtn.style.display = 'none';
+                nextPageBtn.style.display = 'block';
+            });
+            
+            // 静享食光页面逻辑
+            const dbValue = document.getElementById('dbValue');
+            const timerValue = document.getElementById('timerValue');
+            const foodContainer = document.getElementById('foodContainer');
+            const settingsToggle = document.getElementById('settingsToggle');
+            const settingsContent = document.getElementById('settingsContent');
+            const applySettings = document.getElementById('applySettings');
+            const targetDbInput = document.getElementById('targetDb');
+            const targetTimeInput = document.getElementById('targetTime');
+            const maxDbInput = document.getElementById('maxDb');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            const dbLevel = document.getElementById('dbLevel');
+            
+            // 初始化变量
+            let currentDb = 0;
+            let quietTimer = 0;
+            let foodCount = 0;
+            let targetDb = 40;
+            let targetTime = 30;
+            let maxDb = 70;
+            let timerInterval;
+            let isMonitoring = false;
+            let audioContext;
+            let analyser;
+            let microphone;
+            let javascriptNode;
+            
+            // 食物图标数组
+            const foodIcons = ['🍎', '🍐', '🍊', '🍌', '🍉', '🍇', '🍓', '🫐', '🍈', '🍒', '🍑', '🥭', '🍍', '🥥', '🥝', '🍅', '🍆', '🥑', '🥦', '🥬', '🥒', '🌶', '🌽', '🥕', '🫑', '🧄', '🧅', '🥔', '🍠', '🥐', '🥯', '🍞', '🥖', '🥨', '🧀', '🥚', '🍳', '🧈', '🥞', '🧇', '🥓', '🥩', '🍗', '🍖', '🦴', '🌭', '🍔', '🍟', '🍕', '🫓', '🥪', '🥙', '🧆', '🌮', '🌯', '🫔', '🥗', '🥘', '🫕', '🥫', '🍝', '🍜', '🍲', '🍛', '🍣', '🍱', '🥟', '🦪', '🍤', '🍙', '🍚', '🍘', '🍥', '🥠', '🥮', '🍢', '🍡', '🍧', '🍨', '🍦', '🥧', '🧁', '🍰', '🎂', '🍮', '🍭', '🍬', '🍫', '🍿', '🍩', '🍪', '🌰', '🥜', '🍯'];
+            
+            // 切换设置面板显示
+            settingsToggle.addEventListener('click', function() {
+                settingsContent.style.display = settingsContent.style.display === 'none' ? 'block' : 'none';
+            });
+            
+            // 应用设置
+            applySettings.addEventListener('click', function() {
+                targetDb = parseInt(targetDbInput.value);
+                targetTime = parseInt(targetTimeInput.value);
+                maxDb = parseInt(maxDbInput.value);
+                
+                // 重置计时器
+                resetTimer();
+                
+                alert('设置已应用！');
+            });
+            
+            // 初始化音频分析
+            function initAudio() {
+                try {
+                    // 创建音频上下文 - 使用兼容性写法
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    analyser = audioContext.createAnalyser();
+                    analyser.fftSize = 256;
+                    
+                    // 获取麦克风输入
+                    navigator.mediaDevices.getUserMedia({ audio: true, video: false })
+                        .then(function(stream) {
+                            microphone = audioContext.createMediaStreamSource(stream);
+                            javascriptNode = audioContext.createScriptProcessor(2048, 1, 1);
+                            
+                            analyser.smoothingTimeConstant = 0.8;
+                            microphone.connect(analyser);
+                            analyser.connect(javascriptNode);
+                            javascriptNode.connect(audioContext.destination);
+                            
+                            javascriptNode.onaudioprocess = function() {
+                                const array = new Uint8Array(analyser.frequencyBinCount);
+                                analyser.getByteFrequencyData(array);
+                                
+                                let values = 0;
+                                const length = array.length;
+                                
+                                for (let i = 0; i < length; i++) {
+                                    values += array[i];
+                                }
+                                
+                                const average = values / length;
+                                
+                                // 将值转换为分贝 (简化计算)
+                                currentDb = Math.round(average * 0.4);
+                                if (currentDb < 20) currentDb = 20;
+                                if (currentDb > 90) currentDb = 90;
+                                
+                                // 更新分贝显示
+                                dbValue.textContent = currentDb;
+                                
+                                // 更新分贝条
+                                const dbPercentage = ((currentDb - 20) / 70) * 100;
+                                dbLevel.style.width = `${dbPercentage}%`;
+                                
+                                // 更新状态指示器
+                                statusDot.classList.add('active');
+                                statusText.textContent = '麦克风监测中';
+                                
+                                // 检查分贝条件
+                                checkDbCondition();
+                            };
+                            
+                            isMonitoring = true;
+                        })
+                        .catch(function(err) {
+                            console.error('获取麦克风权限失败:', err);
+                            // 更新状态指示器
+                            statusText.textContent = '麦克风未授权，使用模拟模式';
+                            
+                            // 启动模拟模式
+                            simulateDecibelChanges();
+                        });
+                } catch (e) {
+                    console.error('音频初始化失败:', e);
+                    // 更新状态指示器
+                    statusText.textContent = '音频初始化失败，使用模拟模式';
+                    
+                    // 启动模拟模式
+                    simulateDecibelChanges();
+                }
+            }
+            
+            // 模拟分贝变化（用于演示或权限被拒绝时）
+            function simulateDecibelChanges() {
+                setInterval(function() {
+                    // 随机分贝值，但偏向安静
+                    currentDb = 25 + Math.random() * 30;
+                    
+                    // 更新分贝显示
+                    dbValue.textContent = currentDb;
+                    
+                    // 更新分贝条
+                    const dbPercentage = ((currentDb - 20) / 70) * 100;
+                    dbLevel.style.width = `${dbPercentage}%`;
+                    
+                    // 检查分贝条件
+                    checkDbCondition();
+                }, 1000);
+            }
+            
+            // 检查分贝条件
+            function checkDbCondition() {
+                // 如果分贝低于目标值，增加计时器
+                if (currentDb <= targetDb) {
+                    if (!timerInterval) {
+                        startTimer();
+                    }
+                } else {
+                    // 如果分贝高于目标值，重置计时器
+                    resetTimer();
+                }
+                
+                // 如果分贝超过最大分贝值，减少食物
+                if (currentDb > maxDb && foodCount > 0) {
+                    removeFood();
+                }
+            }
+            
+            // 开始计时
+            function startTimer() {
+                quietTimer = 0;
+                updateTimerDisplay();
+                
+                timerInterval = setInterval(function() {
+                    quietTimer++;
+                    updateTimerDisplay();
+                    
+                    // 检查是否达到目标时间
+                    if (quietTimer >= targetTime) {
+                        addFood();
+                        resetTimer();
+                    }
+                }, 1000);
+            }
+            
+            // 重置计时器
+            function resetTimer() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                quietTimer = 0;
+                updateTimerDisplay();
+            }
+            
+            // 更新计时器显示
+            function updateTimerDisplay() {
+                const minutes = Math.floor(quietTimer / 60);
+                const seconds = quietTimer % 60;
+                timerValue.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+            
+            // 添加食物
+            function addFood() {
+                if (foodCount < 9) { // 限制最大食物数量
+                    foodCount++;
+                    
+                    const food = document.createElement('div');
+                    food.className = 'food';
+                    
+                    // 随机选择食物图标
+                    const randomIndex = Math.floor(Math.random() * foodIcons.length);
+                    food.textContent = foodIcons[randomIndex];
+                    
+                    // 随机大小
+                    const size = 40 + Math.random() * 40;
+                    food.style.width = `${size}px`;
+                    food.style.height = `${size}px`;
+                    
+                    // 随机颜色
+                    const hue = Math.random() * 360;
+                    food.style.backgroundColor = `hsl(${hue}, 70%, 80%)`;
+                    
+                    foodContainer.appendChild(food);
+                }
+            }
+            
+            // 移除食物
+            function removeFood() {
+                if (foodCount > 0) {
+                    foodCount--;
+                    if (foodContainer.lastChild) {
+                        foodContainer.removeChild(foodContainer.lastChild);
+                    }
+                }
+            }
+            
+            // 初始化
+            function initPage1() {
+                // 初始化设置值
+                targetDbInput.value = targetDb;
+                targetTimeInput.value = targetTime;
+                maxDbInput.value = maxDb;
+                
+                // 自动启动音频监测
+                initAudio();
+            }
+            
+            // 安静天空页面逻辑
+            const dbValue2 = document.getElementById('dbValue2');
+            const timerValue2 = document.getElementById('timerValue2');
+            const dbLevel2 = document.getElementById('dbLevel2');
+            const starsContainer = document.getElementById('starsContainer');
+            const planetsContainer = document.getElementById('planetsContainer');
+            const skyContainer = document.getElementById('skyContainer');
+            const starsCount = document.getElementById('starsCount');
+            const planetsCount = document.getElementById('planetsCount');
+            const settingsToggle2 = document.getElementById('settingsToggle2');
+            const settingsContent2 = document.getElementById('settingsContent2');
+            const applySettings2 = document.getElementById('applySettings2');
+            const targetDbInput2 = document.getElementById('targetDb2');
+            const targetTimeInput2 = document.getElementById('targetTime2');
+            const maxDbInput2 = document.getElementById('maxDb2');
+            const statusDot2 = document.getElementById('statusDot2');
+            const statusText2 = document.getElementById('statusText2');
+            
+            // 初始化变量
+            let currentDb2 = 0;
+            let quietTimer2 = 0;
+            let stars = 0;
+            let planets = 0;
+            let targetDb2 = 40;
+            let targetTime2 = 30;
+            let maxDb2 = 70;
+            let timerInterval2;
+            let isMonitoring2 = false;
+            let audioContext2;
+            let analyser2;
+            let microphone2;
+            let javascriptNode2;
+            
+            // 星星图标
+            const starIcon = '⭐';
+            
+            // 行星图标数组
+            const planetIcons = ['🪐', '🌍', '🌎', '🌏', '🛸', '🚀'];
+            
+            // 流星颜色数组
+            const meteorColors = ['#ffffff', '#a0b0ff', '#6b8cff', '#ffa06b'];
+            
+            // 切换设置面板显示
+            settingsToggle2.addEventListener('click', function() {
+                settingsContent2.style.display = settingsContent2.style.display === 'none' ? 'block' : 'none';
+            });
+            
+            // 应用设置
+            applySettings2.addEventListener('click', function() {
+                targetDb2 = parseInt(targetDbInput2.value);
+                targetTime2 = parseInt(targetTimeInput2.value);
+                maxDb2 = parseInt(maxDbInput2.value);
+                
+                // 重置计时器
+                resetTimer2();
+                
+                alert('设置已应用！');
+            });
+            
+            // 初始化音频分析
+            function initAudio2() {
+                try {
+                    // 创建音频上下文 - 使用兼容性写法
+                    audioContext2 = new (window.AudioContext || window.webkitAudioContext)();
+                    analyser2 = audioContext2.createAnalyser();
+                    analyser2.fftSize = 256;
+                    
+                    // 获取麦克风输入
+                    navigator.mediaDevices.getUserMedia({ audio: true, video: false })
+                        .then(function(stream) {
+                            microphone2 = audioContext2.createMediaStreamSource(stream);
+                            javascriptNode2 = audioContext2.createScriptProcessor(2048, 1, 1);
+                            
+                            analyser2.smoothingTimeConstant = 0.8;
+                            microphone2.connect(analyser2);
+                            analyser2.connect(javascriptNode2);
+                            javascriptNode2.connect(audioContext2.destination);
+                            
+                            javascriptNode2.onaudioprocess = function() {
+                                const array = new Uint8Array(analyser2.frequencyBinCount);
+                                analyser2.getByteFrequencyData(array);
+                                
+                                let values = 0;
+                                const length = array.length;
+                                
+                                for (let i = 0; i < length; i++) {
+                                    values += array[i];
+                                }
+                                
+                                const average = values / length;
+                                
+                                // 将值转换为分贝 (简化计算)
+                                currentDb2 = Math.round(average * 0.4);
+                                if (currentDb2 < 20) currentDb2 = 20;
+                                if (currentDb2 > 90) currentDb2 = 90;
+                                
+                                // 更新分贝显示
+                                dbValue2.textContent = currentDb2;
+                                
+                                // 更新分贝条
+                                const dbPercentage = ((currentDb2 - 20) / 70) * 100;
+                                dbLevel2.style.width = `${dbPercentage}%`;
+                                
+                                // 更新状态指示器
+                                statusDot2.classList.add('active');
+                                statusText2.textContent = '麦克风监测中';
+                                
+                                // 检查分贝条件
+                                checkDbCondition2();
+                            };
+                            
+                            isMonitoring2 = true;
+                        })
+                        .catch(function(err) {
+                            console.error('获取麦克风权限失败:', err);
+                            // 更新状态指示器
+                            statusText2.textContent = '麦克风未授权，使用模拟模式';
+                            
+                            // 启动模拟模式
+                            simulateDecibelChanges2();
+                        });
+                } catch (e) {
+                    console.error('音频初始化失败:', e);
+                    // 更新状态指示器
+                    statusText2.textContent = '音频初始化失败，使用模拟模式';
+                    
+                    // 启动模拟模式
+                    simulateDecibelChanges2();
+                }
+            }
+            
+            // 模拟分贝变化（用于演示或权限被拒绝时）
+            function simulateDecibelChanges2() {
+                setInterval(function() {
+                    // 随机分贝值，但偏向安静
+                    currentDb2 = 25 + Math.random() * 30;
+                    
+                    // 更新分贝显示
+                    dbValue2.textContent = currentDb2;
+                    
+                    // 更新分贝条
+                    const dbPercentage = ((currentDb2 - 20) / 70) * 100;
+                    dbLevel2.style.width = `${dbPercentage}%`;
+                    
+                    // 检查分贝条件
+                    checkDbCondition2();
+                }, 1000);
+            }
+            
+            // 检查分贝条件
+            function checkDbCondition2() {
+                // 如果分贝低于目标值，增加计时器
+                if (currentDb2 <= targetDb2) {
+                    if (!timerInterval2) {
+                        startTimer2();
+                    }
+                } else {
+                    // 如果分贝高于目标值，重置计时器
+                    resetTimer2();
+                }
+                
+                // 如果分贝超过最大分贝值，减少行星
+                if (currentDb2 > maxDb2 && planets > 0) {
+                    removePlanet();
+                }
+            }
+            
+            // 开始计时
+            function startTimer2() {
+                quietTimer2 = 0;
+                updateTimerDisplay2();
+                
+                timerInterval2 = setInterval(function() {
+                    quietTimer2++;
+                    updateTimerDisplay2();
+                    
+                    // 检查是否达到目标时间
+                    if (quietTimer2 >= targetTime2) {
+                        addStar();
+                        resetTimer2();
+                    }
+                }, 1000);
+            }
+            
+            // 重置计时器
+            function resetTimer2() {
+                if (timerInterval2) {
+                    clearInterval(timerInterval2);
+                    timerInterval2 = null;
+                }
+                quietTimer2 = 0;
+                updateTimerDisplay2();
+            }
+            
+            // 更新计时器显示
+            function updateTimerDisplay2() {
+                const minutes = Math.floor(quietTimer2 / 60);
+                const seconds = quietTimer2 % 60;
+                timerValue2.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+            
+            // 添加星星
+            function addStar() {
+                stars++;
+                updateStarsCount();
+                
+                // 创建星星元素
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.textContent = starIcon;
+                
+                // 随机位置
+                const left = 20 + Math.random() * 80;
+                const top = 20 + Math.random() * 60;
+                star.style.left = `${left}%`;
+                star.style.top = `${top}%`;
+                
+                // 随机大小
+                const size = 20 + Math.random() * 30;
+                star.style.fontSize = `${size}px`;
+                
+                starsContainer.appendChild(star);
+                
+                // 检查是否达到3颗星星
+                if (stars >= 3) {
+                    createPlanet();
+                    // 移除所有星星
+                    while (starsContainer.firstChild) {
+                        starsContainer.removeChild(starsContainer.firstChild);
+                    }
+                    stars = 0;
+                    updateStarsCount();
+                }
+            }
+            
+            // 创建行星
+            function createPlanet() {
+                planets++;
+                updatePlanetsCount();
+                
+                // 创建行星元素
+                const planet = document.createElement('div');
+                planet.className = 'planet';
+                
+                // 随机位置
+                const left = 10 + Math.random() * 80;
+                const top = 10 + Math.random() * 70;
+                planet.style.left = `${left}%`;
+                planet.style.top = `${top}%`;
+                
+                // 随机大小
+                const size = 60 + Math.random() * 90;
+                planet.style.width = `${size}px`;
+                planet.style.height = `${size}px`;
+                
+                // 随机颜色
+                const hue = Math.random() * 360;
+                planet.style.backgroundColor = `hsla(${hue}, 70%, 50%, 0.7)`;
+                
+                // 行星内容
+                const planetContent = document.createElement('div');
+                planetContent.className = 'planet-content';
+                
+                // 随机选择行星图标
+                const randomIndex = Math.floor(Math.random() * planetIcons.length);
+                planetContent.textContent = planetIcons[randomIndex];
+                
+                planet.appendChild(planetContent);
+                planetsContainer.appendChild(planet);
+            }
+            
+            // 移除行星
+            function removePlanet() {
+                if (planets > 0) {
+                    planets--;
+                    updatePlanetsCount();
+                    if (planetsContainer.lastChild) {
+                        planetsContainer.removeChild(planetsContainer.lastChild);
+                    }
+                }
+            }
+            
+            // 更新星星计数显示
+            function updateStarsCount() {
+                starsCount.textContent = stars;
+            }
+            
+            // 更新行星计数显示
+            function updatePlanetsCount() {
+                planetsCount.textContent = planets;
+            }
+            
+            // 创建流星
+            function createMeteor() {
+                const meteor = document.createElement('div');
+                meteor.className = 'meteor';
+                
+                // 随机位置
+                const top = Math.random() * 100;
+                meteor.style.top = `${top}%`;
+                
+                // 随机颜色
+                const colorIndex = Math.floor(Math.random() * meteorColors.length);
+                meteor.style.background = meteorColors[colorIndex];
+                meteor.style.boxShadow = `0 0 10px 2px ${meteorColors[colorIndex]}`;
+                
+                // 随机大小
+                const size = 1 + Math.random() * 3;
+                meteor.style.width = `${size}px`;
+                meteor.style.height = `${size}px`;
+                
+                // 随机动画时长
+                const duration = 2 + Math.random() * 3;
+                meteor.style.animationDuration = `${duration}s`;
+                
+                skyContainer.appendChild(meteor);
+                
+                // 动画结束后移除流星
+                setTimeout(() => {
+                    if (meteor.parentNode) {
+                        meteor.parentNode.removeChild(meteor);
+                    }
+                }, duration * 1000);
+            }
+            
+            // 初始化流星效果
+            function initMeteors() {
+                // 定期创建流星
+                setInterval(createMeteor, 1000);
+            }
+            
+            // 初始化
+            function initPage2() {
+                // 初始化设置值
+                targetDbInput2.value = targetDb2;
+                targetTimeInput2.value = targetTime2;
+                maxDbInput2.value = maxDb2;
+                
+                // 初始化流星效果
+                initMeteors();
+                
+                // 自动启动音频监测
+                initAudio2();
+            }
+            
+            // 启动应用
+            initPage1();
+            initPage2();
+        });
+    </script>
+</body>
+</html>
